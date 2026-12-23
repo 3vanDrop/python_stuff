@@ -116,7 +116,7 @@ function completar(v) {
   const s = NIV[v.i + 1];
   $("#fiestaT").textContent = `Completaste «${v.nombre}»`;
   $("#fiestaP").textContent = !s ? "Terminaste las tres rutas." : s.r !== v.r ? `Se abre la ruta ${s.r.n}: ${s.r.nombre}.` : `Se abre el nivel ${s.k}: ${s.nombre}.`;
-  $("#fiesta").showModal(); refrescar();
+  $("#toast").hidden = true; $("#fiesta").showModal(); refrescar();
 }
 function marcar(v, pid, val) { if (abierto(v) && !hecho(v)) guardar("n-" + v.id, { pasos: { [pid]: val } }); }
 
@@ -272,7 +272,7 @@ function pinta() {
   if (vista === "bitacora") { llenaForm(); $("#busca").value = busca; lista(); $("#fb").onsubmit = enviaBit; }
   for (const a of $$("nav a")) a.dataset.v === vista ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
 }
-function ruta() { if (!visto) return; [vista, vAct] = pantalla(); pinta(); scrollTo(0, 0); }
+function ruta() { if (!visto) return; $("#toast").hidden = true; [vista, vAct] = pantalla(); pinta(); scrollTo(0, 0); }
 function refrescar() {
   if (!visto) return;
   if (vista === "nivel") String(abierto(vAct)) === main.dataset.ab ? sincNivel(vAct) : pinta();
