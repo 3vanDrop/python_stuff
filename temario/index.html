@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi temario</title>
+<meta name="claude:search" content="Aplicación personal en español para seguir un temario técnico de tres rutas: pipeline de datos, arquitectura y seguridad. Se marcan pasos, se escriben predicciones, explicaciones y decisiones, y un camino se ilumina con el avance. Incluye bitácora con búsqueda, exportar e importar en JSON, y copiar contexto para una IA. Study tracker, learning roadmap, learning journal.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b181d);--ink:light-dark(#10252d,#e8f0f1);--soft:light-dark(#4c636b,#a3b8be);
+--mist:light-dark(#e6eff0,#152931);--line:light-dark(#8ba1a8,#54707a);
+--field:light-dark(#114b5f,#123f50);--onfield:#ffffff;--onsoft:#cfe2e7;
+--lit:#ff7350;--onlit:#260b03;--road:light-dark(#c9d8dc,#2b444e);
+--sky1:light-dark(#bcd9df,#0f2a35);--sky2:light-dark(#ffe0d3,#7a4438);--sun:light-dark(#ffab90,#ff8a66);
+--hill1:light-dark(#7fa9b3,#23505e);--hill2:light-dark(#3f7584,#173c49);--asphalt:light-dark(#0d3543,#081f28);--off:light-dark(#4a7886,#35606e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding:72px 0 96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-weight:800;font-size:clamp(32px,8vw,46px);line-height:1.05;text-wrap:balance}
+h2{font-weight:800;font-size:23px;line-height:1.2}
+h3{font-weight:800;font-size:18px;line-height:1.3}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+.w{width:100%;max-width:1080px;margin-inline:auto;padding-inline:20px}
+.soft{color:var(--soft)}.small{font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:800;text-decoration:none;cursor:pointer;text-align:center;line-height:1.2}
+.btn.main{background:var(--lit);border-color:var(--lit);color:var(--onlit)}
+.btn:disabled{background:var(--mist);border-color:var(--mist);color:var(--soft);cursor:not-allowed}
+.link{border:0;background:none;padding:10px 0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* cabecera y navegación */
+header{position:sticky;top:0;z-index:5;background:var(--bg)}
+header .w{display:flex;align-items:center;gap:16px;min-height:56px}
+#estado{flex:1;font-size:14px;color:var(--soft);line-height:1.25}
+nav{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--field);color:var(--onsoft);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;font-size:14px;font-weight:600;text-decoration:none}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current]{color:#fff;box-shadow:inset 0 4px var(--lit)}
+nav a:focus-visible{outline-offset:-4px}
+main{padding-bottom:110px;min-height:80vh}
+
+/* hoy */
+.escena{display:block;width:100%;height:clamp(130px,24vh,260px)}
+.hoy{background:var(--field);color:var(--onfield)}
+.hoy .w{padding-block:20px 28px;display:grid;gap:14px}
+.hoy .soft{color:var(--onsoft)}
+.hoy .btn:not(.main){border-color:#fff}
+.hoy p.det{max-width:62ch}
+.aviso{padding-block:20px;color:var(--soft);font-size:15px}
+
+/* mapa */
+.rutas{display:grid;gap:44px;padding-block:20px 30px}
+.camino{position:relative;margin-top:14px}
+.camino>svg{position:absolute;left:0;top:0;width:124px;pointer-events:none}
+.camino>svg path{fill:none;stroke:var(--road);stroke-width:16;stroke-linecap:round}
+.camino>svg path.luz{stroke:var(--lit)}
+.parada{display:flex;align-items:center;height:100px;padding-left:138px;text-decoration:none;position:relative}
+.parada i{position:absolute;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--bg);border:3px solid var(--road);color:var(--soft)}
+.parada.hecho i{background:var(--lit);border-color:var(--lit);color:var(--onlit)}
+.parada.actual i{border:5px solid var(--lit);color:var(--ink);width:54px;height:54px;margin:-27px 0 0 -27px}
+.parada i svg{position:static;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.parada b{display:block;font-weight:800;line-height:1.2}
+.parada.cerrada b{font-weight:600;color:var(--soft)}
+.parada span span{font-size:14px;color:var(--soft);line-height:1.3;display:block;margin-top:2px}
+
+/* nivel */
+.cab{background:var(--field);color:var(--onfield)}
+.cab .w{padding-block:22px 26px;display:grid;gap:12px}
+.cab .soft{color:var(--onsoft)}
+.cab .obj{font-size:19px;max-width:56ch}
+.trazos{display:flex;gap:6px;max-width:460px}
+.trazos i{flex:1;height:8px;border-radius:4px;background:var(--off)}.trazos i.si{background:var(--lit)}
+.cuerpo{display:grid;gap:42px;padding-block:32px}
+section>h2+*{margin-top:12px}
+.analogia{font-size:20px;line-height:1.45;max-width:60ch}
+dl.con{display:grid;gap:14px}
+dl.con dt{font-weight:800}
+dl.con dd{max-width:62ch}
+.pasos li+li{border-top:1px solid var(--road)}
+.pasos label{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding-block:16px;cursor:pointer}
+.pasos input{appearance:none;-webkit-appearance:none;width:32px;height:32px;margin:0;border:2.5px solid var(--line);border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.pasos input:checked{background:var(--lit);border-color:var(--lit)}
+.pasos input:checked::after{content:"";width:8px;height:15px;border:solid var(--onlit);border-width:0 3.5px 3.5px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.pasos b{display:block;font-weight:800;line-height:1.3;margin-bottom:3px}
+.campo{display:grid;gap:6px;margin-top:16px;max-width:760px}
+.campo label{font-weight:600}
+textarea,input[type=text],input[type=url],input[type=search],input[type=date],select{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:17px}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+textarea{min-height:104px;resize:vertical;line-height:1.45;field-sizing:content}
+textarea:disabled{background:var(--mist);color:var(--soft);border-color:var(--mist);opacity:1}
+.reto{background:var(--mist);margin-inline:-20px;padding:24px 20px 28px}
+.reto p{max-width:62ch}
+.cierre{display:grid;gap:12px;justify-items:start}
+.priv{font-weight:600}
+.duda{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* bitácora */
+.bit{display:grid;gap:36px;padding-block:20px 30px}
+.dia{margin-top:26px}
+.dia h3{padding-bottom:8px;border-bottom:3px solid var(--field)}
+.ent{padding-block:16px;display:grid;gap:10px}
+.ent+.ent{border-top:1px solid var(--road)}
+.ent p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:65ch}
+.ent strong{display:block;font-size:15px;color:var(--soft);font-weight:600}
+.dos{display:grid;gap:0 16px;max-width:760px}
+
+dialog{border:0;border-radius:14px;padding:24px;width:min(92vw,480px);max-height:86vh;overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04141bb8}
+dialog>*+*{margin-top:16px}
+dialog .btn{width:100%}
+#fiesta{background:var(--field);color:#fff;text-align:center}
+#fiesta svg{width:100%;max-width:340px;display:block;margin-inline:auto}
+#fiesta .btn:not(.main){border-color:#fff}
+#fiesta path{fill:none;stroke:var(--off);stroke-width:16;stroke-linecap:round}
+#fiesta .luz{stroke:var(--lit);stroke-dasharray:1;animation:luz 1s .15s both ease-in-out}
+#fiesta .fin{fill:var(--field);stroke:var(--off);stroke-width:5;animation:fin .35s 1.05s both}
+@keyframes luz{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fin{to{fill:var(--lit);stroke:var(--lit)}}
+@media(prefers-reduced-motion:reduce){#fiesta .luz,#fiesta .fin{animation-duration:.01s;animation-delay:0s}}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:6px 18px;min-height:48px;border-radius:8px;width:max-content;max-width:calc(100vw - 32px);font-weight:600;line-height:1.3}
+#toast button{color:inherit}
+.espera{padding-block:18vh;display:grid;gap:12px;max-width:560px}
+@media(min-width:800px){
+ nav{position:static;display:flex;background:none;color:var(--soft);gap:26px;padding:0}
+ nav a{min-height:56px;font-size:16px}nav svg{display:none}nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px var(--lit)}
+ #estado{order:2;text-align:right}#abrirDatos{order:3}
+ main{padding-bottom:50px}#toast{bottom:24px}
+ .rutas{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+ .hoy .w,.cab .w{padding-block:38px 44px}
+ .rutas section>p{min-height:46px}
+ .hoyg{display:grid;grid-template-columns:1fr 1fr;min-height:min(560px,72vh)}.hoyg .escena{height:100%}.hoyg .hoy{display:grid;align-items:center}.hoyg .w{padding-inline:clamp(28px,4vw,60px)}
+ .reto{margin-inline:0;padding-inline:28px;border-radius:12px}
+ dl.con{grid-template-columns:1fr 1fr;gap:18px 36px}
+ .dos{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <nav aria-label="Pantallas">
+  <a href="#hoy" data-v="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h11l3 3.5L16 12H5"/></svg>Hoy</a>
+  <a href="#mapa" data-v="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.500"/></svg>Mapa</a>
+  <a href="#nivel" data-v="nivel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.500 1.500L8 5M4 12.500L5.500 14 8 11.500M4 19l1.500 1.500L8 18M12 6.500h8M12 13h8M12 19.500h8"/></svg>Nivel</a>
+  <a href="#bitacora" data-v="bitacora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM10 8h4M10 12h4M3.500 8H8M3.500 16H8"/></svg>Bitácora</a>
+ </nav>
+ <span id="estado" role="status"></span>
+ <button class="link" id="abrirDatos">Mis datos</button>
+</div></header>
+<main id="main"><div class="w espera"><h1>Mi temario</h1><p id="esperaTxt">Cargando tu progreso…</p></div></main>
+
+<dialog id="datos" aria-labelledby="datosT">
+ <h2 id="datosT">Mis datos</h2>
+ <p>Tu progreso se guarda en tu cuenta de Claude, en un espacio que solo tú puedes leer. Lo verás en cualquier dispositivo donde inicies sesión.</p>
+ <button class="btn main" id="exportar">Exportar todo en JSON</button>
+ <button class="btn" id="elegir">Importar un JSON</button>
+ <input type="file" id="archivo" accept=".json,application/json" hidden aria-label="Archivo JSON para importar">
+ <p id="datosMsg" role="status" hidden></p>
+ <button class="btn main" id="confirmar" hidden>Reemplazar todo</button>
+ <button class="btn" data-cerrar>Cerrar</button>
+</dialog>
+<dialog id="texto" aria-labelledby="textoT">
+ <h2 id="textoT">Copia el texto a mano</h2>
+ <p>El navegador no permitió hacerlo automáticamente. Selecciona todo y copia.</p>
+ <textarea id="textoCaja" readonly rows="10" aria-label="Texto para copiar" style="field-sizing:fixed"></textarea>
+ <button class="btn" data-cerrar>Cerrar</button>
+</dialog>
+<dialog id="fiesta" aria-labelledby="fiestaT">
+ <svg viewBox="0 0 340 120" aria-hidden="true"><path d="M30 88C110 88 95 32 170 32S230 80 300 60"/><path class="luz" pathLength="1" d="M30 88C110 88 95 32 170 32S230 80 300 60"/><circle class="fin" cx="300" cy="60" r="21"/></svg>
+ <h2 id="fiestaT"></h2><p id="fiestaP"></p>
+ <a class="btn main" id="fiestaSig" href="#mapa">Ver el mapa</a>
+ <button class="btn" data-cerrar>Cerrar</button>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button class="link" hidden>Deshacer</button></div>
+
+<script src="contenido.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
